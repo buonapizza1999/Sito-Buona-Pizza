@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buona Pizza a Lodi Vecchio</title>
+<meta name="description" content="Buona Pizza, Via Libertà 29, Lodi Vecchio. Pizza, kebab e piadine: guarda il menu e ordina su WhatsApp.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nero:#000;
+  --carbone:#17130c;
+  --linea:#3b311e;
+  --oro:#d4a63c;
+  --oro-chiaro:#f1d98f;
+  --crema:#f5ecd6;
+  --morbido:#bdb193;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --testo:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:4.5rem}
+body{margin:0;background:var(--nero);color:var(--crema);font:400 1.0625rem/1.6 var(--testo)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--oro-chiaro);outline-offset:3px}
+.wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
+h1,h2{font-family:var(--display);margin:0;letter-spacing:-.02em}
+
+/* pulsanti */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.8rem 1.4rem;border:1.5px solid var(--oro);border-radius:999px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.btn-oro{background:var(--oro);color:#000}
+.btn-oro:hover{background:var(--oro-chiaro)}
+.btn-linea{color:var(--oro-chiaro)}
+.btn-linea:hover{background:var(--oro);color:#000}
+
+/* intestazione */
+.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.7rem}
+.marchio{font:800 1.35rem var(--display);color:var(--oro-chiaro);text-decoration:none}
+.top .btn{padding:.55rem 1.1rem;font-size:.95rem}
+
+/* hero */
+.hero{padding-block:clamp(2.5rem,8vw,6rem)}
+.hero .wrap{display:grid;gap:3rem;align-items:center}
+.hero h1{font-size:clamp(2.7rem,8vw,5.2rem);font-weight:800;line-height:1.02}
+.lead{max-width:36ch;margin:1.25rem 0 2rem;font-size:1.2rem;color:var(--morbido)}
+.azioni{display:flex;flex-wrap:wrap;gap:.75rem}
+@media(min-width:820px){.hero .wrap{grid-template-columns:1.1fr .9fr}}
+
+/* pizza in CSS */
+.pizza{position:relative;width:min(100%,380px);aspect-ratio:1;margin-inline:auto;border-radius:50%;
+  background:radial-gradient(circle closest-side,#f6e3a6 0 76%,#b9862a 77% 100%);
+  box-shadow:0 0 0 6px #000,0 0 0 7px var(--oro),0 30px 90px rgba(212,166,60,.28);
+  animation:gira 70s linear infinite}
+.pizza i{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:#8c2a17;box-shadow:inset 0 0 0 3px #b0412a;left:var(--x);top:var(--y)}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pizza{animation:none}}
+
+/* sezioni */
+.sezione{padding-block:clamp(3rem,7vw,5rem)}
+.sezione h2{font-size:clamp(2rem,5vw,3rem);font-weight:800;margin-bottom:1.5rem}
+.scura{background:var(--carbone);border-top:1px solid var(--linea)}
+
+/* menu */
+.tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.5rem}
+.tab{font:600 1rem var(--testo);padding:.55rem 1.1rem;border:1.5px solid var(--linea);border-radius:999px;background:transparent;color:var(--morbido);cursor:pointer}
+.tab:hover{border-color:var(--oro);color:var(--crema)}
+.tab[aria-pressed="true"]{background:var(--oro);border-color:var(--oro);color:#000}
+.voci{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:3rem}
+.voce{display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;padding:1.1rem 0;border-bottom:1px solid var(--linea)}
+.nome{grid-column:1;grid-row:1;font:700 1.25rem var(--display)}
+.prezzo{grid-column:2;grid-row:1;font-weight:600;color:var(--oro-chiaro);text-align:right}
+.prezzo small{display:block;font-weight:400;font-size:.9rem;color:var(--morbido)}
+.desc{grid-column:1;grid-row:2;color:var(--morbido)}
+.ord{grid-column:2;grid-row:2;justify-self:end;color:var(--oro);font-weight:600;text-underline-offset:4px}
+
+.senza-prezzo .ord{grid-row:1}
+
+/* orari e contatti */
+.info{display:grid;gap:3rem}
+@media(min-width:820px){.info{grid-template-columns:1fr 1fr}}
+.orari{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.6rem 2rem}
+.orari dt{font-weight:600}
+.orari dd{margin:0;color:var(--morbido)}
+address{font-style:normal;margin-bottom:1.5rem;font-size:1.15rem}
+.contatti a.testo{color:var(--oro-chiaro);text-underline-offset:4px}
+
+footer{padding-block:2rem;border-top:1px solid var(--linea);color:var(--morbido);font-size:.95rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="marchio" href="#">Buona Pizza</a>
+    <a class="btn btn-oro" href="https://wa.me/393755909081?text=Ciao%2C%20vorrei%20ordinare">Ordina su WhatsApp</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Buona Pizza a Lodi Vecchio</h1>
+        <p class="lead">Pizza, kebab e piadine fatti al momento. Ordina su WhatsApp, chiamaci o passa a trovarci in Via Libertà 29.</p>
+        <div class="azioni">
+          <a class="btn btn-oro" href="https://wa.me/393755909081?text=Ciao%2C%20vorrei%20ordinare">Ordina su WhatsApp</a>
+          <a class="btn btn-linea" href="tel:+393755909081">Chiama</a>
+        </div>
+      </div>
+      <div class="pizza" role="img" aria-label="Disegno di una pizza">
+        <i style="--x:42.5%;--y:42.5%"></i><i style="--x:42.5%;--y:20.5%"></i><i style="--x:61.5%;--y:31.5%"></i>
+        <i style="--x:61.5%;--y:53.5%"></i><i style="--x:42.5%;--y:64.5%"></i><i style="--x:23.5%;--y:53.5%"></i>
+        <i style="--x:23.5%;--y:31.5%"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="sezione scura" id="menu">
+    <div class="wrap">
+      <h2>Il menu</h2>
+      <div class="tabs" id="tabs"></div>
+      <ul class="voci" id="voci"></ul>
+    </div>
+  </section>
+
+  <section class="sezione" id="dove">
+    <div class="wrap info">
+      <div>
+        <h2>Orari</h2>
+        <!-- ORARI DI ESEMPIO: da sostituire con quelli veri -->
+        <dl class="orari">
+          <dt>Tutti i giorni</dt><dd>18:00 – 22:30</dd>
+        </dl>
+      </div>
+      <div class="contatti">
+        <h2>Dove siamo</h2>
+        <address>Via Libertà 29<br>26855 Lodi Vecchio (LO)</address>
+        <div class="azioni">
+          <a class="btn btn-oro" href="https://www.google.com/maps/search/?api=1&query=Via+Libert%C3%A0+29+26855+Lodi+Vecchio">Apri su Google Maps</a>
+          <a class="btn btn-linea" href="tel:+393755909081">Chiama</a>
+        </div>
+        <p><a class="testo" href="mailto:info@pizzeriabuonapizza.it">info@pizzeriabuonapizza.it</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Buona Pizza, Via Libertà 29, Lodi Vecchio</div>
+</footer>
+
+<script>
+const WA = "393755909081";
+/* Ogni voce: nome, ingredienti, prezzo, prezzo maxi. Un prezzo vuoto non viene mostrato. */
+const MENU = {
+  "Pizze": [
+    ["Bacio", "Pomodoro, mozzarella, salsiccia, speck, patatine", "8,00", "20,00"],
+    ["Bianca", "Mozzarella, pomodorini, origano", "6,00", "15,00"],
+    ["Bismark", "Pomodoro, mozzarella, prosciutto, uova, grana", "7,00", "20,00"],
+    ["Body", "Pomodoro, mozzarella, funghi porcini", "7,00", "20,00"],
+    ["Bomba Atomica", "Pomodoro, mozzarella, salame piccante, cipolla, tonno, gorgonzola, peperoni", "8,00", "20,00"],
+    ["Boscaiola", "Pomodoro, mozzarella, salsiccia, funghi porcini", "8,00", "20,00"],
+    ["Bufala", "Pomodoro, mozzarella, mozzarella di bufala, origano", "7,00", "20,00"],
+    ["Bufala d'Oro", "Pomodoro, pomodorini, mozzarella di bufala, rucola, grana", "8,00", "20,00"],
+    ["Buona Pizza", "Pomodoro, mozzarella, grana, funghi porcini, bresaola, rucola", "9,00", "20,00"],
+    ["Campagnola", "Pomodoro, mozzarella, prosciutto, tonno", "7,00", "18,00"],
+    ["Capricciosa", "Pomodoro, mozzarella, funghi, carciofi, olive, acciughe, capperi, origano", "7,00", "18,00"],
+    ["Cinque Stagioni", "Pomodoro, mozzarella, melanzane, asparagi, bufala, grana", "8,00", "20,00"],
+    ["Cleopatra", "Pomodoro, mozzarella, salame piccante, peperoncino, peperoni", "7,00", "18,00"],
+    ["Contadina", "Pomodoro, mozzarella, zucchine, gamberetti, olive, rucola", "10,00", "20,00"],
+    ["Diavola", "Pomodoro, mozzarella, salame piccante", "6,00", "15,00"],
+    ["Egiziana", "Pomodoro, mozzarella, spinaci, ricotta, peperoni, salame piccante", "7,00", "18,00"],
+    ["Focaccia", "Pomodorini, rucola", "5,00", "10,00"],
+    ["Focaccia Liscia", "Olio, origano", "2,00", "7,00"],
+    ["Frutti di Mare", "Pomodoro, frutti di mare, aglio, origano", "7,00", "20,00"],
+    ["Funghi", "Pomodoro, mozzarella, funghi", "", ""],
+    ["Gamberetti", "Pomodoro, mozzarella, gamberetti", "", ""],
+    ["Genovese", "Pomodoro, mozzarella, prosciutto, panna, pesto", "7,00", "18,00"],
+    ["Gigi", "Pomodoro, mozzarella, scamorza, prosciutto", "6,50", "18,00"],
+    ["Gio", "Pomodoro, mozzarella, uovo, asparagi, grana", "6,00", "18,00"],
+    ["Il Po'", "Pomodoro, salmone affumicato, rucola", "7,00", "18,00"],
+    ["Mangia e Taci", "Pomodoro, mozzarella, prosciutto, funghi, carciofi, olive, speck", "8,00", "20,00"],
+    ["Mare e Monti", "Pomodoro, frutti di mare, funghi porcini, aglio, olio", "10,00", "20,00"],
+    ["Margherita", "Pomodoro, mozzarella", "5,00", "10,00"],
+    ["Marinara", "Pomodoro, aglio, olio, origano", "4,00", "10,00"],
+    ["Miami Beach", "Pomodoro, mozzarella, prosciutto, wurstel", "7,00", "18,00"],
+    ["Mimo", "Pomodoro, mozzarella, scamorza, bresaola", "8,00", "20,00"],
+    ["Nany", "Pomodoro, mozzarella, gorgonzola, speck", "7,00", "18,00"],
+    ["Napoli", "Pomodoro, mozzarella, acciughe, origano", "6,00", "15,00"],
+    ["Nocino", "Pomodoro, mozzarella, noci, salame piccante, olive", "7,00", "20,00"],
+    ["Olive", "Pomodoro, mozzarella, olive", "", ""],
+    ["Olive cipolle", "Pomodoro, mozzarella, olive, cipolla", "", ""],
+    ["Ortolana", "Pomodoro, mozzarella, melanzane, zucchine, peperoni", "7,00", "18,00"],
+    ["Pantera Rosa", "Pomodoro, mozzarella, gamberetti, rucola", "10,00", "20,00"],
+    ["Paradiso", "Mozzarella, gamberetti, salmone, panna", "10,00", "20,00"],
+    ["Parmigiana", "Pomodoro, mozzarella, melanzana, grana", "7,00", "20,00"],
+    ["Patatosa", "Pomodoro, mozzarella, patate", "7,00", "18,00"],
+    ["Pazza", "Pomodoro, mozzarella, prosciutto, funghi, peperoni, salame piccante, wurstel, olive", "9,50", "20,00"],
+    ["Piramidi", "Pomodoro, mozzarella, grana, bresaola, rucola", "8,00", "20,00"],
+    ["Pizza Kebab", "Pomodoro, mozzarella, carne, insalata, pomodoro, cipolla, salsa bianca, salsa piccante", "7,00", "18,00"],
+    ["Prosciutto", "Pomodoro, mozzarella, prosciutto", "6,00", "15,00"],
+    ["Pugliese", "Pomodoro, mozzarella, cipolla, origano", "6,00", "15,00"],
+    ["Quattro Formaggi", "Pomodoro, mozzarella, gorgonzola, fontina, emmental", "7,00", "18,00"],
+    ["Quattro Salumi", "Pomodoro, mozzarella, salame, prosciutto cotto, speck, wurstel", "8,00", "20,00"],
+    ["Quattro Stagioni", "Pomodoro, mozzarella, carciofi, olive, funghi, prosciutto", "7,00", "18,00"],
+    ["Regina", "Pomodoro, mozzarella, prosciutto, funghi", "7,00", "18,00"],
+    ["Romana", "Pomodoro, mozzarella, acciughe, capperi, olive", "7,00", "18,00"],
+    ["Salsiccia Friarielli", "Pomodoro, mozzarella, salsiccia, friarielli", "8,00", "20,00"],
+    ["Sama", "Pomodoro, mozzarella, salame piccante, gorgonzola, melanzane", "8,00", "20,00"],
+    ["Sei Stagioni", "Pomodoro, mozzarella, bresaola, olive, grana, melanzane", "9,00", "20,00"],
+    ["Sfiziosa", "Pomodoro, mozzarella, scamorza, salame", "7,00", "18,00"],
+    ["Siciliana", "Pomodoro, acciughe, capperi, olive, olio, origano", "7,00", "18,00"],
+    ["Simpatia", "Pomodoro, mozzarella, prosciutto, salame, uovo", "7,00", "18,00"],
+    ["Speck Brie", "Pomodoro, mozzarella, speck, brie", "7,00", "18,00"],
+    ["Super Ortolana", "Pomodoro, mozzarella, melanzane, zucchine, peperoni, trevisana, rucola", "7,00", "20,00"],
+    ["Tonno", "Pomodoro, mozzarella, tonno", "", ""],
+    ["Tonno e Cipolla", "Pomodoro, mozzarella, tonno, cipolla", "7,00", "18,00"],
+    ["Tonno patatine", "Pomodoro, mozzarella, tonno, patatine", "", ""],
+    ["Trevisana", "Pomodoro, mozzarella, trevisana, melanzane, grana", "7,00", "20,00"],
+    ["Valdostana", "Pomodoro, mozzarella, prosciutto, fontina", "7,00", "20,00"],
+    ["Wurstel", "Pomodoro, mozzarella, wurstel", "6,00", "15,00"],
+    ["Wurstel e Patatine", "Pomodoro, mozzarella, wurstel, patatine", "7,00", "18,00"],
+    ["Zigzag", "Pomodoro, mozzarella, pesto, pollo", "9,50", "20,00"]
+  ],
+  "Calzoni": [
+    ["Calzoformaggio", "Pomodoro, mozzarella, gorgonzola, fontina, emmental", "6,00", ""],
+    ["Calzone", "Pomodoro, mozzarella, prosciutto", "5,00", ""],
+    ["Calzone Farcito", "Pomodoro, mozzarella, prosciutto, funghi, carciofi", "6,00", ""],
+    ["Calzone Kebab", "Pomodoro, mozzarella, kebab, insalate, salse", "7,00", ""],
+    ["Calzopizza", "Pomodoro, mozzarella, spinaci, ricotta, gorgonzola, funghi porcini", "8,00", ""]
+  ],
+  "Piadine": [
+    ["Piadina Kebab", "Carne, insalata, pomodoro, cipolla, salsa bianca, salsa piccante", "", ""],
+    ["Piadina Falafel", "Falafel, insalata, pomodoro, cipolla, salsa bianca, salsa piccante", "", ""],
+    ["Piadina Hot Dog", "Wurstel, ketchup, maionese, patatine", "", ""],
+    ["Piadina Cotto Brie", "Mozzarella, cotto, brie", "", ""],
+    ["Piadina Tonno", "Tonno, insalata, pomodoro, cipolla, salsa bianca, salsa piccante", "", ""],
+    ["Piadina Kebab Champignon", "Peperone, mozzarella, funghi, carne, salsa bianca, salsa piccante", "", ""]
+  ],
+  "Vaschette e box": [
+    ["Vaschetta Kebab (Piccola)", "Carne, insalata, pomodoro fresco, cipolla, salsa bianca, salsa piccante", "", ""],
+    ["Vaschetta Kebab (Grande)", "Carne, insalata, pomodoro, cipolla, salsa bianca, salsa piccante", "", ""],
+    ["Vaschetta Falafel (Piccola)", "5 pezzi", "", ""],
+    ["Vaschetta Falafel (Grande)", "10 pezzi", "", ""],
+    ["Doner Box", "", "", ""],
+    ["Falafel Box", "", "", ""]
+  ],
+  "Fritti": [
+    ["Patatine Fritte", "", "", ""],
+    ["Patatine Grigliate", "", "", ""],
+    ["Anelli di Cipolla", "", "", ""],
+    ["Calamari", "", "", ""],
+    ["Crocchette di Patate", "", "", ""],
+    ["Mozzarelline", "", "", ""],
+    ["American Fries", "Wurstel, patatine", "", ""],
+    ["Cheddar Fries", "", "", ""],
+    ["Cheddar Stikes", "6 pezzi", "", ""],
+    ["Panzerotto", "Pomodoro, mozzarella", "", ""],
+    ["Verdure Miste", "", "", ""],
+    ["Cheddar al Peperone", "5 pezzi", "", ""],
+    ["Formaggio al Peperone", "5 pezzi", "", ""],
+    ["Chicken Tender", "5 filetti di pollo", "", ""],
+    ["Nuggets", "7 pezzi", "", ""],
+    ["Fritto Misto", "", "", ""]
+  ]
+};
+const tabs = document.getElementById("tabs");
+const lista = document.getElementById("voci");
+
+function mostra(cat) {
+  lista.innerHTML = MENU[cat].map(([nome, desc, prezzo, maxi]) =>
+    `<li class="voce${prezzo ? "" : " senza-prezzo"}"><span class="nome">${nome}</span>` +
+    (prezzo ? `<span class="prezzo">${prezzo} €${maxi ? `<small>Maxi ${maxi} €</small>` : ""}</span>` : "") +
+    (desc ? `<span class="desc">${desc}</span>` : "") +
+    `<a class="ord" href="https://wa.me/${WA}?text=${encodeURIComponent("Ciao, vorrei ordinare: " + nome)}">Ordina</a></li>`
+  ).join("");
+  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === cat));
+}
+Object.keys(MENU).forEach(cat => {
+  const b = document.createElement("button");
+  b.className = "tab";
+  b.textContent = cat;
+  b.dataset.cat = cat;
+  b.onclick = () => mostra(cat);
+  tabs.append(b);
+});
+mostra(Object.keys(MENU)[0]);
+</script>
+</body>
+</html>
