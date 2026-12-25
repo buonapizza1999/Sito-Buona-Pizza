@@ -206,8 +206,13 @@ dialog{width:min(520px,calc(100% - 1.5rem));max-height:92vh;border:0;border-radi
 dialog::backdrop{background:rgba(43,20,18,.6)}
 #ordine{display:grid;gap:1rem}
 #lind{display:grid;gap:1rem}#lind[hidden],#fuoriZona[hidden]{display:none}
-#fuoriZona{display:grid;gap:.8rem;padding:1rem;border:2px solid var(--rosso);border-radius:14px;background:#fff}
-#fuoriZona p{margin:0}
+#fuoriZona,#fzCampi,#promoBox{display:grid;gap:.8rem}
+#fzCampi[hidden],#promoBox[hidden],#invia[hidden]{display:none}
+#fuoriZona{padding:1rem;border:2px solid var(--rosso);border-radius:14px;background:#fff}
+#fuoriZona h3{margin:0;font:800 1.3rem var(--display);color:var(--rosso-scuro)}
+#fuoriZona p{margin:0}#fuoriZona input[readonly]{background:#f4ecdd}
+#fzEsito:empty{display:none}#fzEsito{font-weight:600}
+.btn-asporto{background:#fff;border-color:var(--rosso);color:var(--rosso-scuro)}
 #ordine label{display:grid;gap:.3rem;font-weight:600}
 #ordine input:not([type=radio]),#ordine textarea{font:inherit;padding:.65rem .8rem;border:2px solid #e6cf9f;border-radius:12px;background:#fff;color:inherit}
 #ordine fieldset{border:0;padding:0;margin:0;display:grid;gap:.5rem}
@@ -724,7 +729,7 @@ function neve(cv, quanti) {
     <label>Nome<input name="nome" required autocomplete="name"></label>
     <label>Telefono<input name="tel" type="tel" required autocomplete="tel"></label>
     <fieldset><legend>Come lo vuoi</legend>
-      <label class="scelta"><input type="radio" name="modo" value="consegna" checked> Consegna gratuita</label>
+      <label class="scelta"><input type="radio" name="modo" value="consegna" checked> Consegna a domicilio (gratuita)</label>
       <label class="scelta"><input type="radio" name="modo" value="ritiro"> Ritiro in negozio</label>
     </fieldset>
     <div id="lind">
@@ -738,13 +743,27 @@ function neve(cv, quanti) {
       <p class="nota">Paghi alla consegna o al ritiro.</p>
     </fieldset>
     <label>Note<textarea name="note" rows="2"></textarea></label>
-    <div id="fuoriZona" role="alert" tabindex="-1" hidden>
-      <p><strong>Mi dispiace!</strong> Arriveremo presto a consegnare nella tua zona. Lascia la tua email così sarai il primo a scoprirlo.</p>
-      <label>La tua email<input id="fzEmail" type="email" autocomplete="email"></label>
-      <button type="button" class="btn btn-pieno" id="fzInvia">Avvisami su WhatsApp</button>
-      <p class="nota" id="fzEsito">Useremo la tua email solo per avvisarti. Se preferisci, puoi scegliere “Ritiro in negozio” qui sopra.</p>
+    <div id="fuoriZona" role="region" aria-labelledby="fzTit" tabindex="-1" hidden>
+      <h3 id="fzTit">Non consegniamo ancora nella tua zona.</h3>
+      <p>Lasciaci il tuo numero e ti avvisiamo appena arriviamo: la prima consegna è gratis!</p>
+      <div id="fzCampi">
+        <label>Nome<input id="fzNome" autocomplete="name" maxlength="80"></label>
+        <label>Numero di cellulare<input id="fzTel" type="tel" autocomplete="tel" maxlength="20"></label>
+        <label>Comune<input id="fzComune" readonly></label>
+        <label>CAP<input id="fzCap" readonly></label>
+        <label class="scelta"><input type="checkbox" id="fzZona"> Avvisatemi su WhatsApp quando consegnate nella mia zona</label>
+        <label class="scelta"><input type="checkbox" id="fzPromo"> Voglio ricevere anche offerte e promozioni</label>
+        <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a>
+        <button type="button" class="btn btn-pieno" id="fzInvia">Lascia il numero</button>
+      </div>
+      <p id="fzEsito" role="status"></p>
+      <button type="button" class="btn btn-asporto" id="fzAsporto">Ordina d'asporto</button>
     </div>
-    <button class="btn btn-pieno" type="submit">Invia ordine su WhatsApp</button>
+    <div id="promoBox">
+      <label class="scelta"><input type="checkbox" id="promo"> Voglio ricevere anche offerte e promozioni</label>
+      <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a>
+    </div>
+    <button class="btn btn-pieno" type="submit" id="invia">Invia ordine su WhatsApp</button>
   </form>
 </dialog>
 <button class="barra" id="barra" hidden></button>
@@ -1431,28 +1450,72 @@ form.addEventListener("change", () => {
   lind.hidden = !c;
   lind.querySelectorAll("input").forEach(i => { i.required = c; });
 });
-/* consegniamo solo a Lodi Vecchio: il cliente lo scopre quando invia l'ordine */
-const fuori = document.getElementById("fuoriZona"), fzEmail = document.getElementById("fzEmail");
-function inZona() {
-  const c = form.comune.value.toLowerCase().replace(/[^a-z]/g, "");
-  return form.cap.value.trim() === "26855" && c === "lodivecchio";
+/* zone di consegna (modificabili dalla pagina admin.html) e lista d'attesa */
+const DB = "https://dwnjjnoedjefteqnjuxr.supabase.co/rest/v1/", CHIAVE = "sb_publishable_HCdQu8qMag5otri1kqEkZQ_-H5uAO5u";
+const db = (percorso, corpo) => fetch(DB + percorso, {
+  method: corpo ? "POST" : "GET", keepalive: true,
+  headers: { apikey: CHIAVE, "Content-Type": "application/json" },
+  body: corpo && JSON.stringify(corpo)
+}).then(r => { if (!r.ok) throw new Error(r.status); return r; });
+let zone = [{ comune: "Lodi Vecchio", cap: "26855" }];
+const caricaZone = () => db("delivery_zones?select=comune,cap&active=is.true").then(r => r.json()).then(z => { zone = z; controllaZona(); }).catch(() => {});
+const el = id => document.getElementById(id);
+const fuori = el("fuoriZona"), invia = el("invia");
+const pulisci = t => t.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
+const telValido = t => { const n = t.replace(/[\s().\-\/]/g, "").replace(/^00/, "+"); return /^(\+39)?3\d{8,9}$|^393\d{8,9}$/.test(n) || (/^\+[1-9]\d{7,14}$/.test(n) && !n.startsWith("+39")); };
+let iscritto = false;
+/* true se l'indirizzo è completo e fuori dalle zone */
+function controllaZona() {
+  const c = form.comune.value.trim(), k = form.cap.value.trim();
+  const no = form.modo.value === "consegna" && !!c && /^\d{5}$/.test(k) && !zone.some(z => z.cap === k && pulisci(z.comune) === pulisci(c));
+  if (no && fuori.hidden) {
+    el("fzNome").value = form.nome.value; el("fzTel").value = form.tel.value;
+    el("fzZona").checked = el("fzPromo").checked = false;
+    if (!iscritto) el("fzEsito").textContent = "";
+  }
+  if (no) { el("fzComune").value = c; el("fzCap").value = k; }
+  fuori.hidden = !no; invia.hidden = no; el("promoBox").hidden = no;
+  return no;
 }
-const chiudiFuori = e => { if (["modo", "indirizzo", "comune", "cap"].includes(e.target.name)) fuori.hidden = true; };
-form.addEventListener("input", chiudiFuori);
-form.addEventListener("change", chiudiFuori);
-function avvisami() {
-  if (!fzEmail.value.trim() || !fzEmail.checkValidity()) { fzEmail.required = true; fzEmail.reportValidity(); fzEmail.required = false; return; }
-  const testo = `Ciao, avvisatemi quando consegnate nella mia zona.\nEmail: ${fzEmail.value.trim()}\nZona: ${form.comune.value} ${form.cap.value}`;
-  const url = `https://wa.me/${WA}?text=${encodeURIComponent(testo)}`;
-  document.getElementById("fzEsito").textContent = "Grazie! Premi invio su WhatsApp per completare.";
-  window.open(url, "_blank") || (location.href = url);
+form.addEventListener("change", e => { if (["modo", "comune", "cap"].includes(e.target.name)) controllaZona(); });
+form.addEventListener("input", e => { if (["comune", "cap"].includes(e.target.name) && !fuori.hidden) controllaZona(); });
+barra.addEventListener("click", caricaZone);
+caricaZone();
+async function lascia() {
+  const esito = el("fzEsito"), nome = el("fzNome").value.trim(), tel = el("fzTel").value.trim();
+  if (!nome) { esito.textContent = "Scrivi il tuo nome."; el("fzNome").focus(); return; }
+  if (!telValido(tel)) { esito.textContent = "Il numero di cellulare non è valido."; el("fzTel").focus(); return; }
+  if (!el("fzZona").checked) { esito.textContent = "Per registrarti spunta “Avvisatemi su WhatsApp”."; el("fzZona").focus(); return; }
+  el("fzInvia").disabled = true; esito.textContent = "Un attimo…";
+  try {
+    await db("rpc/iscriviti", { p_nome: nome, p_telefono: tel, p_comune: el("fzComune").value, p_cap: el("fzCap").value, p_zona: true, p_promo: el("fzPromo").checked });
+    iscritto = tel; el("fzCampi").hidden = true;
+    esito.textContent = "Grazie! Ti avviseremo appena consegniamo nella tua zona.";
+  } catch {
+    esito.textContent = "Non siamo riusciti a salvare il numero. Riprova tra poco.";
+  }
+  el("fzInvia").disabled = false;
 }
-document.getElementById("fzInvia").onclick = avvisami;
-fzEmail.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); avvisami(); } });
+el("fzInvia").onclick = lascia;
+fuori.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); lascia(); } });
+el("fzAsporto").onclick = () => {
+  if (!form.nome.value) form.nome.value = el("fzNome").value;
+  if (!form.tel.value) form.tel.value = el("fzTel").value;
+  form.modo.value = "ritiro";
+  form.dispatchEvent(new Event("change"));
+  controllaZona();
+  if (iscritto) db("rpc/segna_asporto", { p_telefono: iscritto }).catch(() => {});
+  invia.scrollIntoView({ block: "center" }); invia.focus();
+};
 form.addEventListener("submit", e => {
   e.preventDefault();
-  if (form.modo.value === "consegna" && !inZona()) { fuori.hidden = false; fuori.focus(); return; }
+  if (controllaZona()) { fuori.focus(); return; }
   const f = new FormData(form);
+  if (el("promo").checked && telValido(f.get("tel"))) {
+    const casa = f.get("modo") === "consegna";
+    db("rpc/iscriviti", { p_nome: f.get("nome"), p_telefono: f.get("tel"), p_comune: casa ? f.get("comune") : null, p_cap: casa ? f.get("cap") : null, p_zona: false, p_promo: true }).catch(() => {});
+  }
+  if (f.get("modo") === "ritiro") db("rpc/segna_asporto", { p_telefono: f.get("tel") }).catch(() => {});
   const testo = ["Ciao, vorrei ordinare:",
     ...CART.flatMap(r => [`${r.q}x ${r.nome}${r.taglia ? ` (${r.taglia})` : ""} ${r.prezzo == null ? "prezzo da confermare" : euro(r.q * r.prezzo)}`, ...(r.det || []).map(d => `   - ${d}`)]),
     `Totale: ${euro(totale())}${daConf() ? " + articoli da confermare" : ""}`,

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pannello Buona Pizza</title>
+<style>
+body{margin:0;background:#fff6e3;color:#2b1412;font:1rem/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:1rem}
+h1,h2{color:#a81f15;line-height:1.2}section{background:#fff;border:1px solid #ecd9b4;border-radius:14px;padding:1rem;margin-bottom:1rem}
+input,button{font:inherit;padding:.55rem .8rem;border-radius:10px;border:2px solid #e6cf9f}button{background:#d32b20;border-color:#d32b20;color:#fff;cursor:pointer}
+button.s{background:#fff;color:#a81f15;padding:.3rem .6rem}form{display:flex;flex-wrap:wrap;gap:.5rem}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.4rem;border-bottom:1px solid #ecd9b4;vertical-align:top}.sc{overflow-x:auto}.big{font:800 2rem system-ui;color:#a81f15}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1>Pannello Buona Pizza</h1>
+<p id="msg" role="status"></p>
+<section id="accesso"><h2>Accedi</h2>
+<form id="login"><input name="email" type="email" placeholder="Email" autocomplete="username" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required><button>Entra</button></form></section>
+<div id="pannello" hidden>
+<p><button class="s" id="aggiorna">Aggiorna</button> <button class="s" id="esci">Esci</button></p>
+<section><h2>Iscritti in attesa per Comune</h2><table><thead><tr><th>Comune</th><th>Iscritti</th></tr></thead><tbody id="comuni"></tbody></table></section>
+<section><h2>Hanno poi scelto l'asporto</h2><div class="big" id="asporto">0</div></section>
+<section><h2>Zone di consegna</h2><table><tbody id="zone"></tbody></table>
+<form id="nuovaZona"><input name="comune" placeholder="Comune" required maxlength="60"><input name="cap" placeholder="CAP" required pattern="[0-9]{5}" inputmode="numeric" maxlength="5"><button>Aggiungi zona</button></form></section>
+<section><h2>Clienti</h2><p><input id="cerca" type="search" placeholder="Cerca nome, numero o Comune"> <button id="csv">Esporta CSV</button></p>
+<div class="sc"><table><thead><tr><th>Nome</th><th>Cellulare</th><th>Comune</th><th>Consensi</th><th>Iscritto il</th><th></th></tr></thead><tbody id="clienti"></tbody></table></div></section>
+</div>
+</main>
+<script>
+const URL_DB = "https://dwnjjnoedjefteqnjuxr.supabase.co", CHIAVE = "sb_publishable_HCdQu8qMag5otri1kqEkZQ_-H5uAO5u";
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("bp_token"), clienti = [], zone = [];
+const msg = t => { $("msg").textContent = t; };
+async function api(percorso, opz = {}) {
+  const r = await fetch(URL_DB + percorso, { ...opz, headers: { apikey: CHIAVE, "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }), ...opz.headers } });
+  if (r.status === 401) { esci(); throw new Error("Sessione scaduta, accedi di nuovo."); }
+  if (!r.ok) throw new Error("Operazione non riuscita (" + r.status + ").");
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+function esci() { token = null; sessionStorage.removeItem("bp_token"); clienti = []; $("clienti").textContent = ""; $("pannello").hidden = true; $("accesso").hidden = false; }
+const data = d => d ? new Date(d).toLocaleString("it-IT") : "";
+function riga(corpo, celle) {
+  const tr = document.createElement("tr");
+  for (const c of celle) { const td = document.createElement("td"); td.append(c); tr.append(td); }
+  $(corpo).append(tr);
+}
+function bottone(t, fn) { const b = document.createElement("button"); b.className = "s"; b.textContent = t; b.onclick = () => fn().then(carica).catch(e => msg(e.message)); return b; }
+function disegnaClienti() {
+  const q = $("cerca").value.toLowerCase();
+  $("clienti").textContent = "";
+  for (const c of clienti.filter(c => `${c.nome} ${c.telefono} ${c.comune || ""}`.toLowerCase().includes(q)))
+    riga("clienti", [c.nome, c.telefono, `${c.comune || ""} ${c.cap || ""}`, [c.consenso_zona && "Avviso zona", c.consenso_promo && "Offerte"].filter(Boolean).join(", "), data(c.created_at),
+      bottone("Cancella", async () => { if (confirm(`Cancellare definitivamente i dati di ${c.nome} (${c.telefono})?`)) await api("/rest/v1/waitlist?id=eq." + c.id, { method: "DELETE" }); })]);
+}
+async function carica() {
+  try {
+    if (!await api("/rest/v1/rpc/is_admin", { method: "POST", body: "{}" })) { esci(); msg("Questo account non è autorizzato."); return; }
+    clienti = [];
+    for (let da = 0; ; da += 1000) {
+      const p = await api(`/rest/v1/waitlist?select=*&order=created_at.desc,id.desc&limit=1000&offset=${da}`);
+      clienti.push(...p); if (p.length < 1000) break;
+    }
+    zone = await api("/rest/v1/delivery_zones?select=*&order=comune");
+    $("accesso").hidden = true; $("pannello").hidden = false; msg("");
+    const conta = new Map();
+    for (const c of clienti.filter(c => c.consenso_zona)) {
+      const k = (c.comune || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const v = conta.get(k) || [c.comune, 0]; v[1]++; conta.set(k, v);
+    }
+    $("comuni").textContent = "";
+    [...conta.values()].sort((a, b) => b[1] - a[1]).forEach(([c, n]) => riga("comuni", [c, String(n)]));
+    $("asporto").textContent = clienti.filter(c => c.consenso_zona && c.asporto_at).length;
+    $("zone").textContent = "";
+    for (const z of zone) riga("zone", [`${z.comune} (${z.cap})`, z.active ? "Attiva" : "Spenta",
+      bottone(z.active ? "Spegni" : "Attiva", () => api("/rest/v1/delivery_zones?id=eq." + z.id, { method: "PATCH", body: JSON.stringify({ active: !z.active }) })),
+      bottone("Elimina", async () => { if (confirm(`Eliminare la zona ${z.comune} ${z.cap}?`)) await api("/rest/v1/delivery_zones?id=eq." + z.id, { method: "DELETE" }); })]);
+    disegnaClienti();
+  } catch (e) { msg(e.message); }
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    token = null;
+    const r = await api("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: f.get("email"), password: f.get("password") }) });
+    token = r.access_token; sessionStorage.setItem("bp_token", token); e.target.reset(); await carica();
+  } catch { msg("Email o password non corrette."); }
+};
+$("nuovaZona").onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  api("/rest/v1/delivery_zones", { method: "POST", body: JSON.stringify({ comune: f.get("comune").trim(), cap: f.get("cap") }) })
+    .then(() => { e.target.reset(); return carica(); }).catch(x => msg(x.message));
+};
+$("csv").onclick = () => {
+  /* l'apostrofo davanti a = + - @ impedisce a Excel di eseguire formule */
+  const cella = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+  const campi = ["nome", "telefono", "comune", "cap", "created_at", "consenso_zona", "consenso_zona_testo", "consenso_zona_at", "consenso_promo", "consenso_promo_testo", "consenso_promo_at", "asporto_at"];
+  const testo = "\ufeff" + [campi, ...clienti.map(c => campi.map(k => c[k]))].map(r => r.map(cella).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([testo], { type: "text/csv;charset=utf-8" }));
+  a.download = "clienti-buona-pizza.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("cerca").oninput = disegnaClienti;
+$("aggiorna").onclick = carica;
+$("esci").onclick = esci;
+if (token) carica();
+</script>
+</body></html>
