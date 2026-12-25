@@ -205,6 +205,9 @@ footer{padding-block:2rem;background:var(--rosso-scuro);color:var(--crema);font-
 dialog{width:min(520px,calc(100% - 1.5rem));max-height:92vh;border:0;border-radius:20px;padding:1.5rem;background:var(--crema);color:var(--inchiostro)}
 dialog::backdrop{background:rgba(43,20,18,.6)}
 #ordine{display:grid;gap:1rem}
+#lind{display:grid;gap:1rem}#lind[hidden],#fuoriZona[hidden]{display:none}
+#fuoriZona{display:grid;gap:.8rem;padding:1rem;border:2px solid var(--rosso);border-radius:14px;background:#fff}
+#fuoriZona p{margin:0}
 #ordine label{display:grid;gap:.3rem;font-weight:600}
 #ordine input:not([type=radio]),#ordine textarea{font:inherit;padding:.65rem .8rem;border:2px solid #e6cf9f;border-radius:12px;background:#fff;color:inherit}
 #ordine fieldset{border:0;padding:0;margin:0;display:grid;gap:.5rem}
@@ -449,7 +452,7 @@ a.ord:hover{background:var(--rosso);color:var(--crema)}
 <g id="t-pomodorini"><circle cx="2" cy="3" r="15" opacity=".22"/><circle r="15" fill="#c9281c"/><circle r="11" fill="#e8503a"/><g fill="#f7d9a0"><ellipse cx="-4" cy="-2" rx="2.5" ry="1.6"/><ellipse cx="4" cy="1" rx="2.5" ry="1.6"/><ellipse cx="-1" cy="6" rx="2.5" ry="1.6"/></g><path d="M-10-9A14 14 0 0 1 4-13" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/></g>
 <path id="p-buf" d="M-24 2C-26-14-8-24 8-20 24-18 30-2 22 10 14 22-12 24-22 14-24 10-24 6-24 2Z"/><g id="t-bufala"><use href="#p-buf" transform="translate(2 3)" opacity=".2"/><use href="#p-buf" fill="#fffaf0" stroke="#e9dcc0" stroke-width="2"/><path d="M-14-8C-6-14 6-14 12-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></g>
 <g id="t-rucola" stroke="#2f7a2f" stroke-width="1.2"><use href="#p-leaf" fill="#3f9a3c"/><use href="#p-leaf" fill="#52ad45" transform="rotate(62) scale(.8)"/><use href="#p-leaf" fill="#378f35" transform="rotate(-52) scale(.75)"/><path d="M0-20V20" stroke="#a6d77e" stroke-width="1.6" fill="none"/></g>
-<path id="p-moz" d="M-20-2C-24-14-10-22 2-20 14-22 22-12 20 0 24 10 14 20 2 18-8 22-22 14-20 4Z"/><g id="t-mozzarella"><g fill="#fbf3dc" stroke="#e8d9ae" stroke-width="1.4"><path d="M-22-4C-14-12-2-10 4-6 12-2 22-8 24 0 20 8 6 6-2 10-12 12-20 8-22-4Z"/><path d="M-6 14C2 10 10 14 18 12 14 20 2 22-6 14Z" opacity=".9"/></g><path d="M-16-3C-8-8 2-6 8-3" fill="none" stroke="#fffdf4" stroke-width="2" stroke-linecap="round" opacity=".8"/></g><circle id="d24" r="24"/><path id="strip" d="M-30-5C-10-9 12-3 30-7L30 5C10 9-10 3-30 7Z"/><path id="wedge" d="M-24 8L-10-14 24-4 20 14Z"/>
+<path id="p-moz" d="M-20-2C-24-14-10-22 2-20 14-22 22-12 20 0 24 10 14 20 2 18-8 22-22 14-20 4Z"/><g id="t-mozzarella"><path d="M-27 2C-28-12-17-17-8-16-2-24 15-23 19-13 29-10 30 5 21 11 20 21 4 24-4 18-15 23-27 15-27 2Z" fill="#fdf3d6" opacity=".75"/><path d="M-21 1C-22-9-13-13-6-12 0-19 13-17 14-9 23-7 23 4 16 8 14 17 3 18-4 13-13 17-22 11-21 1Z" fill="#fffaec"/><path d="M-13-3C-7-9 1-10 8-7M-9 7C-2 4 5 6 10 2" fill="none" stroke="#f0e3bd" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-4" cy="-4" rx="7" ry="4" fill="#fff" opacity=".85"/><g fill="#e9bf6a" opacity=".45"><circle cx="11" cy="7" r="3"/><circle cx="-15" cy="6" r="2"/></g></g>
 <g id="t-scamorza"><use href="#d24" fill="#f2e2b8" stroke="#c9a45a" stroke-width="3"/><circle r="16" fill="#f8eccb"/></g>
 <g id="t-gorgonzola"><use href="#p-moz" fill="#f1ecd2" stroke="#d9d1a6" stroke-width="2"/><g fill="#6d8fa0" opacity=".85"><circle cx="-6" cy="-4" r="3"/><circle cx="6" cy="2" r="2.4"/><circle cx="-2" cy="8" r="2.6"/></g></g>
 <g id="t-grana" fill="#f2d98a" stroke="#d6b45a" stroke-width="1.6"><path d="M-22 4L-10-14 4-6-4 8Z"/><path d="M4 10L14-6 24 6 12 16Z"/></g>
@@ -724,13 +727,23 @@ function neve(cv, quanti) {
       <label class="scelta"><input type="radio" name="modo" value="consegna" checked> Consegna gratuita</label>
       <label class="scelta"><input type="radio" name="modo" value="ritiro"> Ritiro in negozio</label>
     </fieldset>
-    <label id="lind">Indirizzo<input name="indirizzo" required autocomplete="street-address"></label>
+    <div id="lind">
+      <label>Via e numero<input name="indirizzo" required autocomplete="address-line1"></label>
+      <label>Comune<input name="comune" required autocomplete="address-level2"></label>
+      <label>CAP<input name="cap" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" title="5 cifre"></label>
+    </div>
     <fieldset><legend>Pagamento</legend>
       <label class="scelta"><input type="radio" name="pag" value="contanti" checked> Contanti</label>
       <label class="scelta"><input type="radio" name="pag" value="carta"> Carta (POS)</label>
       <p class="nota">Paghi alla consegna o al ritiro.</p>
     </fieldset>
     <label>Note<textarea name="note" rows="2"></textarea></label>
+    <div id="fuoriZona" role="alert" tabindex="-1" hidden>
+      <p><strong>Mi dispiace!</strong> Arriveremo presto a consegnare nella tua zona. Lascia la tua email così sarai il primo a scoprirlo.</p>
+      <label>La tua email<input id="fzEmail" type="email" autocomplete="email"></label>
+      <button type="button" class="btn btn-pieno" id="fzInvia">Avvisami su WhatsApp</button>
+      <p class="nota" id="fzEsito">Useremo la tua email solo per avvisarti. Se preferisci, puoi scegliere “Ritiro in negozio” qui sopra.</p>
+    </div>
     <button class="btn btn-pieno" type="submit">Invia ordine su WhatsApp</button>
   </form>
 </dialog>
@@ -1416,15 +1429,34 @@ document.getElementById("chiudi").onclick = () => dlg.close();
 form.addEventListener("change", () => {
   const c = form.modo.value === "consegna";
   lind.hidden = !c;
-  lind.querySelector("input").required = c;
+  lind.querySelectorAll("input").forEach(i => { i.required = c; });
 });
+/* consegniamo solo a Lodi Vecchio: il cliente lo scopre quando invia l'ordine */
+const fuori = document.getElementById("fuoriZona"), fzEmail = document.getElementById("fzEmail");
+function inZona() {
+  const c = form.comune.value.toLowerCase().replace(/[^a-z]/g, "");
+  return form.cap.value.trim() === "26855" && c === "lodivecchio";
+}
+const chiudiFuori = e => { if (["modo", "indirizzo", "comune", "cap"].includes(e.target.name)) fuori.hidden = true; };
+form.addEventListener("input", chiudiFuori);
+form.addEventListener("change", chiudiFuori);
+function avvisami() {
+  if (!fzEmail.value.trim() || !fzEmail.checkValidity()) { fzEmail.required = true; fzEmail.reportValidity(); fzEmail.required = false; return; }
+  const testo = `Ciao, avvisatemi quando consegnate nella mia zona.\nEmail: ${fzEmail.value.trim()}\nZona: ${form.comune.value} ${form.cap.value}`;
+  const url = `https://wa.me/${WA}?text=${encodeURIComponent(testo)}`;
+  document.getElementById("fzEsito").textContent = "Grazie! Premi invio su WhatsApp per completare.";
+  window.open(url, "_blank") || (location.href = url);
+}
+document.getElementById("fzInvia").onclick = avvisami;
+fzEmail.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); avvisami(); } });
 form.addEventListener("submit", e => {
   e.preventDefault();
+  if (form.modo.value === "consegna" && !inZona()) { fuori.hidden = false; fuori.focus(); return; }
   const f = new FormData(form);
   const testo = ["Ciao, vorrei ordinare:",
     ...CART.flatMap(r => [`${r.q}x ${r.nome}${r.taglia ? ` (${r.taglia})` : ""} ${r.prezzo == null ? "prezzo da confermare" : euro(r.q * r.prezzo)}`, ...(r.det || []).map(d => `   - ${d}`)]),
     `Totale: ${euro(totale())}${daConf() ? " + articoli da confermare" : ""}`,
-    f.get("modo") === "consegna" ? `Consegna gratuita a: ${f.get("indirizzo")}` : "Ritiro in negozio",
+    f.get("modo") === "consegna" ? `Consegna gratuita a: ${f.get("indirizzo")}, ${f.get("cap")} ${f.get("comune")}` : "Ritiro in negozio",
     `Pagamento: ${f.get("pag") === "carta" ? "Carta (POS)" : "Contanti"}`,
     `Nome: ${f.get("nome")}`, `Telefono: ${f.get("tel")}`,
     f.get("note") ? `Note: ${f.get("note")}` : ""].filter(Boolean).join("\n");
@@ -1496,23 +1528,33 @@ const RID = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const S = 1000 / 660, SP = {}, DOUGH = {}, pezzi = [], sel = new Set(), dop = new Set(), storia = [], particelle = [];
 let DEFS = "", sugo, film, pronto, anima = false, mis = "n", imp = "classico", sc = .78, vel = 0, su = 0, sdir = 0, fa = 0, ultimo = 0;
 
+/* le mani del pizzaiolo */
+const MANI = {"pizzico":"<g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M131.2 193.1L242.3 293.2L327.1 182.3L201.5 101.3Z\"/><path d=\"M112 150a58 58 0 1 0 116 0a58 58 0 1 0 -116 0ZM219.11916526538278 241.16262647860924a70 70 0 1 0 140 0a70 70 0 1 0 -140 0Z\"/><path d=\"M242.5 293.4L302.1 346.5L394.2 226.1L327.4 182.5Z\"/><path d=\"M219.11916526538278 241.16262647860924a70 70 0 1 0 140 0a70 70 0 1 0 -140 0ZM276.6493867402536 289.78269393386756a76 76 0 1 0 152 0a76 76 0 1 0 -152 0Z\"/></g><g transform=\"translate(170,150) rotate(37.4270513594566)\"><path filter=\"url(#vol)\" fill=\"#f4f1ea\" d=\"M150-88C260-100 420-112 1400-145L1400 145C420 112 260 100 150 88Q138 0 150-88Z\"/><rect filter=\"url(#vol)\" x=\"142\" y=\"-94\" width=\"62\" height=\"188\" rx=\"22\" fill=\"#e9e5db\"/><g fill=\"none\" stroke=\"#b9b3a6\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M192-86Q180 0 192 86M250-70Q300-20 290 40M330-90Q360-40 420-20M300 80Q380 50 470 70\"/></g><circle cx=\"172\" cy=\"-60\" r=\"8\" fill=\"#d32b20\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M155.6 94.7L102.9 128.4L126.7 178.6L186.2 159.2Z\"/><path d=\"M139 125a36 36 0 1 0 72 0a36 36 0 1 0 -72 0ZM90 152a28 28 0 1 0 56 0a28 28 0 1 0 -56 0Z\"/><path d=\"M120.7 124.1L68.0 119.1L58.6 159.7L108.2 178.2Z\"/><path d=\"M90 152a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM45 140a21 21 0 1 0 42 0a21 21 0 1 0 -42 0Z\"/><path d=\"M77.0 122.1L46.9 103.5L26.1 130.1L51.3 155.0Z\"/><path d=\"M45 140a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM21 118a17 17 0 1 0 34 0a17 17 0 1 0 -34 0Z\"/></g><g transform=\"translate(118,152) rotate(-141.84277341263095)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -15.400000000000002Q3 0 -3 15.400000000000002M6 -11.200000000000001Q10 0 6 11.200000000000001\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M162.0 70.8L89.8 85.6L94.7 147.0L168.4 150.0Z\"/><path d=\"M130 110a40 40 0 1 0 80 0a40 40 0 1 0 -80 0ZM65 116a31 31 0 1 0 62 0a31 31 0 1 0 -62 0Z\"/><path d=\"M105.2 86.4L52.9 70.0L33.2 111.1L78.7 141.7Z\"/><path d=\"M65 116a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM23 92a23 23 0 1 0 46 0a23 23 0 1 0 -46 0Z\"/><path d=\"M59.1 73.1L30.2 53.2L6.0 79.4L28.2 106.5Z\"/><path d=\"M23 92a23 23 0 1 0 46 0a23 23 0 1 0 -46 0ZM2 68a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z\"/></g><g transform=\"translate(20,68) rotate(-137.29061004263855)\"><ellipse cx=\"1\" rx=\"15.299999999999999\" ry=\"10.799999999999999\" fill=\"#eab7a0\" stroke=\"#a96a4c\" stroke-width=\"1.5\"/><ellipse cx=\"3\" cy=\"-3.6\" rx=\"8.1\" ry=\"2.6999999999999997\" fill=\"#fbe3d6\" opacity=\".8\"/></g><g transform=\"translate(96,116) rotate(-137.29061004263855)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -17.05Q3 0 -3 17.05M6 -12.4Q10 0 6 12.4\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M65.9 128.8L118.1 181.5L185.4 72.2L114.8 49.3Z\"/><path d=\"M52 95a48 48 0 1 0 96 0a48 48 0 1 0 -96 0ZM99 135a66 66 0 1 0 132 0a66 66 0 1 0 -132 0Z\"/><path d=\"M119.9 183.2L174.0 233.8L262.5 153.4L217.3 94.7Z\"/><path d=\"M99 135a66 66 0 1 0 132 0a66 66 0 1 0 -132 0ZM155 190a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z\"/><path d=\"M103.0 201.7L175.0 231.1L190.8 104.6L113.8 115.4Z\"/><path d=\"M75 160a45 45 0 1 0 90 0a45 45 0 1 0 -90 0ZM134 170a66 66 0 1 0 132 0a66 66 0 1 0 -132 0Z\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M164.7 48.3L83.4 39.2L68.5 98.8L144.5 129.0Z\"/><path d=\"M118 90a42 42 0 1 0 84 0a42 42 0 1 0 -84 0ZM49 70a31 31 0 1 0 62 0a31 31 0 1 0 -62 0Z\"/><path d=\"M90.7 40.9L37.6 21.4L16.4 59.3L60.8 94.3Z\"/><path d=\"M49 70a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM8 42a22 22 0 1 0 44 0a22 22 0 1 0 -44 0Z\"/><path d=\"M43.6 24.7L17.1 3.9L-8.1 29.1L12.7 55.6Z\"/><path d=\"M8 42a22 22 0 1 0 44 0a22 22 0 1 0 -44 0ZM-12 18a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z\"/></g><g transform=\"translate(6,18) rotate(-135.0)\"><ellipse cx=\"1\" rx=\"15.299999999999999\" ry=\"10.799999999999999\" fill=\"#eab7a0\" stroke=\"#a96a4c\" stroke-width=\"1.5\"/><ellipse cx=\"3\" cy=\"-3.6\" rx=\"8.1\" ry=\"2.6999999999999997\" fill=\"#fbe3d6\" opacity=\".8\"/></g><g transform=\"translate(80,70) rotate(-135.0)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -17.05Q3 0 -3 17.05M6 -12.4Q10 0 6 12.4\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M197.3 51.8L124.7 3.1L86.1 48.5L145.8 112.3Z\"/><path d=\"M135 85a40 40 0 1 0 80 0a40 40 0 1 0 -80 0ZM78 28a30 30 0 1 0 60 0a30 30 0 1 0 -60 0Z\"/><path d=\"M117.0 -0.6L58.6 -19.0L40.2 20.6L91.9 53.3Z\"/><path d=\"M78 28a30 30 0 1 0 60 0a30 30 0 1 0 -60 0ZM30 2a22 22 0 1 0 44 0a22 22 0 1 0 -44 0Z\"/><path d=\"M54.1 -19.9L11.7 -23.9L5.0 11.3L45.9 23.1Z\"/><path d=\"M30 2a22 22 0 1 0 44 0a22 22 0 1 0 -44 0ZM-8 -6a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z\"/></g><g transform=\"translate(10,-6) rotate(-169.21570213243743)\"><ellipse cx=\"1\" rx=\"15.299999999999999\" ry=\"10.799999999999999\" fill=\"#eab7a0\" stroke=\"#a96a4c\" stroke-width=\"1.5\"/><ellipse cx=\"3\" cy=\"-3.6\" rx=\"8.1\" ry=\"2.6999999999999997\" fill=\"#fbe3d6\" opacity=\".8\"/></g><g transform=\"translate(108,28) rotate(-169.21570213243743)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -16.5Q3 0 -3 16.5M6 -12.0Q10 0 6 12.0\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M254.9 127.2L198.7 28.6L138.4 54.5L170.9 163.2Z\"/><path d=\"M169 150a46 46 0 1 0 92 0a46 46 0 1 0 -92 0ZM137 45a33 33 0 1 0 66 0a33 33 0 1 0 -66 0Z\"/><path d=\"M189.9 18.6L110.4 -41.2L78.4 -5.7L145.7 67.4Z\"/><path d=\"M137 45a33 33 0 1 0 66 0a33 33 0 1 0 -66 0ZM72 -22a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z\"/><path d=\"M97.5 -46.0L35.3 -50.0L30.2 -10.4L91.4 1.6Z\"/><path d=\"M72 -22a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM14 -30a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z\"/></g><g transform=\"translate(34,-30) rotate(-172.64762064010765)\"><ellipse cx=\"1\" rx=\"17.0\" ry=\"12.0\" fill=\"#eab7a0\" stroke=\"#a96a4c\" stroke-width=\"1.5\"/><ellipse cx=\"3\" cy=\"-4.0\" rx=\"9.0\" ry=\"3.0\" fill=\"#fbe3d6\" opacity=\".8\"/></g><g transform=\"translate(170,45) rotate(-172.64762064010765)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -18.150000000000002Q3 0 -3 18.150000000000002M6 -13.200000000000001Q10 0 6 13.200000000000001\"/></g>","mestolo":"<g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M21.3 93.3L127.8 198.3L217.5 91.4L95.6 4.7Z\"/><path d=\"M4 52a58 58 0 1 0 116 0a58 58 0 1 0 -116 0ZM106.9035669797139 148.4218351585283a70 70 0 1 0 140 0a70 70 0 1 0 -140 0Z\"/><path d=\"M128.0 198.5L185.1 254.2L282.5 138.1L217.8 91.6Z\"/><path d=\"M106.9035669797139 148.4218351585283a70 70 0 1 0 140 0a70 70 0 1 0 -140 0ZM162.18546936889464 199.8468139097434a76 76 0 1 0 152 0a76 76 0 1 0 -152 0Z\"/></g><g transform=\"translate(62,52) rotate(40.00184181300751)\"><path filter=\"url(#vol)\" fill=\"#f4f1ea\" d=\"M150-88C260-100 420-112 1400-145L1400 145C420 112 260 100 150 88Q138 0 150-88Z\"/><rect filter=\"url(#vol)\" x=\"142\" y=\"-94\" width=\"62\" height=\"188\" rx=\"22\" fill=\"#e9e5db\"/><g fill=\"none\" stroke=\"#b9b3a6\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M192-86Q180 0 192 86M250-70Q300-20 290 40M330-90Q360-40 420-20M300 80Q380 50 470 70\"/></g><circle cx=\"172\" cy=\"-60\" r=\"8\" fill=\"#d32b20\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M-52.4 30.1L-12.4 78.4L70.8 -25.6L14.9 -54.0Z\"/><path d=\"M-65 -5a55 55 0 1 0 110 0a55 55 0 1 0 -110 0ZM-28 35a68 68 0 1 0 136 0a68 68 0 1 0 -136 0Z\"/><path d=\"M8.9 95.5L47.6 115.4L119.6 21.9L90.6 -10.4Z\"/><path d=\"M-28 35a68 68 0 1 0 136 0a68 68 0 1 0 -136 0ZM15 62a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M14.1 38.7L-32.6 8.9L-63.0 48.3L-22.4 86.0Z\"/><path d=\"M-32 64a30 30 0 1 0 60 0a30 30 0 1 0 -60 0ZM-71 30a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z\"/><path d=\"M-66.8 16.1L-83.8 41.4L-57.4 67.8L-32.1 50.8Z\"/><path d=\"M-71 30a25 25 0 1 0 50 0a25 25 0 1 0 -50 0ZM-87 52a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z\"/><path d=\"M-85.2 60.1L-74.5 82.8L-44.3 72.8L-49.4 48.2Z\"/><path d=\"M-87 52a19 19 0 1 0 38 0a19 19 0 1 0 -38 0ZM-76 76a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z\"/></g><g transform=\"translate(-46,30) rotate(71.56505117707799)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -13.750000000000002Q3 0 -3 13.750000000000002M6 -10.0Q10 0 6 10.0\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M30.1 12.7L-16.6 -17.1L-47.0 22.3L-6.4 60.0Z\"/><path d=\"M-16 38a30 30 0 1 0 60 0a30 30 0 1 0 -60 0ZM-55 4a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z\"/><path d=\"M-50.8 -9.9L-67.8 15.4L-41.4 41.8L-16.1 24.8Z\"/><path d=\"M-55 4a25 25 0 1 0 50 0a25 25 0 1 0 -50 0ZM-71 26a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z\"/><path d=\"M-69.2 34.1L-58.5 56.8L-28.3 46.8L-33.4 22.2Z\"/><path d=\"M-71 26a19 19 0 1 0 38 0a19 19 0 1 0 -38 0ZM-60 50a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z\"/></g><g transform=\"translate(-30,4) rotate(71.56505117707799)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -13.750000000000002Q3 0 -3 13.750000000000002M6 -10.0Q10 0 6 10.0\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M52.1 -13.3L5.4 -43.1L-25.0 -3.7L15.6 34.0Z\"/><path d=\"M6 12a30 30 0 1 0 60 0a30 30 0 1 0 -60 0ZM-33 -22a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z\"/><path d=\"M-28.8 -35.9L-45.8 -10.6L-19.4 15.8L5.9 -1.2Z\"/><path d=\"M-33 -22a25 25 0 1 0 50 0a25 25 0 1 0 -50 0ZM-49 0a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z\"/><path d=\"M-47.2 8.1L-36.5 30.8L-6.3 20.8L-11.4 -3.8Z\"/><path d=\"M-49 0a19 19 0 1 0 38 0a19 19 0 1 0 -38 0ZM-38 24a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z\"/></g><g transform=\"translate(-8,-22) rotate(71.56505117707799)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -13.750000000000002Q3 0 -3 13.750000000000002M6 -10.0Q10 0 6 10.0\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M80.1 -37.3L33.4 -67.1L3.0 -27.7L43.6 10.0Z\"/><path d=\"M34 -12a30 30 0 1 0 60 0a30 30 0 1 0 -60 0ZM-5 -46a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z\"/><path d=\"M-0.8 -59.9L-17.8 -34.6L8.6 -8.2L33.9 -25.2Z\"/><path d=\"M-5 -46a25 25 0 1 0 50 0a25 25 0 1 0 -50 0ZM-21 -24a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z\"/><path d=\"M-19.2 -15.9L-8.5 6.8L21.7 -3.2L16.6 -27.8Z\"/><path d=\"M-21 -24a19 19 0 1 0 38 0a19 19 0 1 0 -38 0ZM-10 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z\"/></g><g transform=\"translate(20,-46) rotate(71.56505117707799)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -13.750000000000002Q3 0 -3 13.750000000000002M6 -10.0Q10 0 6 10.0\"/></g><g filter=\"url(#vol)\" fill=\"#d9996f\"><path d=\"M93.6 -19.1L59.5 -60.0L12.2 -31.2L32.8 17.9Z\"/><path d=\"M30 4a36 36 0 1 0 72 0a36 36 0 1 0 -72 0ZM10 -42a28 28 0 1 0 56 0a28 28 0 1 0 -56 0Z\"/><path d=\"M38.0 -70.0L-6.0 -70.0L-11.9 -26.8L30.5 -15.0Z\"/><path d=\"M10 -42a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM-28 -48a22 22 0 1 0 44 0a22 22 0 1 0 -44 0Z\"/><path d=\"M-18.3 -66.3L-50.0 -44.9L-33.3 -13.3L2.2 -27.6Z\"/><path d=\"M-28 -48a22 22 0 1 0 44 0a22 22 0 1 0 -44 0ZM-58 -30a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z\"/></g><g transform=\"translate(-40,-30) rotate(152.10272896905238)\"><ellipse cx=\"1\" rx=\"15.299999999999999\" ry=\"10.799999999999999\" fill=\"#eab7a0\" stroke=\"#a96a4c\" stroke-width=\"1.5\"/><ellipse cx=\"3\" cy=\"-3.6\" rx=\"8.1\" ry=\"2.6999999999999997\" fill=\"#fbe3d6\" opacity=\".8\"/></g><g transform=\"translate(38,-42) rotate(152.10272896905238)\" fill=\"none\" stroke=\"#9c5e40\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".45\"><path d=\"M-3 -15.400000000000002Q3 0 -3 15.400000000000002M6 -11.200000000000001Q10 0 6 11.200000000000001\"/></g>"}, MANI_DEF = "<filter id=\"vol\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\" color-interpolation-filters=\"sRGB\">\n<feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"11\" result=\"b\"/>\n<feDiffuseLighting in=\"b\" surfaceScale=\"11\" diffuseConstant=\"1.1\" lighting-color=\"#fff4ec\" result=\"d\"><feDistantLight azimuth=\"235\" elevation=\"52\"/></feDiffuseLighting>\n<feComposite in=\"d\" in2=\"SourceGraphic\" operator=\"arithmetic\" k1=\".78\" k2=\"0\" k3=\".3\" k4=\"0\" result=\"c\"/>\n<feSpecularLighting in=\"b\" surfaceScale=\"9\" specularConstant=\".22\" specularExponent=\"22\" result=\"s\"><feDistantLight azimuth=\"235\" elevation=\"50\"/></feSpecularLighting>\n<feComposite in=\"s\" in2=\"c\" operator=\"arithmetic\" k2=\"1\" k3=\"1\" result=\"e\"/>\n<feComposite in=\"e\" in2=\"SourceAlpha\" operator=\"in\"/></filter><filter id=\"giu\" x=\"-10%\" y=\"-10%\" width=\"125%\" height=\"125%\"><feDropShadow dx=\"22\" dy=\"30\" stdDeviation=\"12\" flood-opacity=\".38\"/></filter>", MANO = {}, passate = [];
+const FORMAGGIO_A_MANO = ["mozzarella", "bufala"], SUGO_MS = 1300;
+let sugoFine = 0;
 const rend = (vb, px, inner, d = DEFS) => new Promise(ok => {
   const i = new Image();
   i.onload = () => ok(i);
   i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${px}"><defs>${d}</defs>${inner}</svg>`);
 });
+/* trasforma l'SVG in bitmap: senza, il browser lo ricalcola (filtri compresi) a ogni fotogramma */
+const cuoci = img => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0); return c; };
+const strato = document.createElement("canvas"), sctx = strato.getContext("2d"), BM = {};
+strato.width = strato.height = 1000;
+let steso = 0, stesoSc = 0;
 async function impasto(v) {
   if (DOUGH[v]) return;
   let d = DEFS;
   for (const [a, b] of VAR[v]) d = d.replaceAll(a, b);
-  DOUGH[v] = await rend("-30 -30 660 660", 1000, '<use href="#dough"/>', d);
+  DOUGH[v] = cuoci(await rend("-30 -30 660 660", 1000, '<use href="#dough"/>', d));
 }
 function prepara() {
   return pronto ||= (async () => {
     DEFS = document.querySelector('svg[aria-hidden="true"] defs').innerHTML;
-    sugo = await rend("-30 -30 660 660", 1000, '<use href="#sugo"/>');
-    await Promise.all([impasto("classico"), ...Object.keys(INGR).filter(k => INGR[k][1]).map(async k => {
+    sugo = cuoci(await rend("-30 -30 660 660", 1000, '<use href="#sugo"/>'));
+    await Promise.all([impasto("classico"), ...Object.entries(MANI).map(async ([k, v]) => { MANO[k] = cuoci(await rend("-100 -100 1200 1200", 1200, `<g filter="url(#giu)">${v}</g>`, MANI_DEF)); }), ...Object.keys(INGR).filter(k => INGR[k][1]).map(async k => {
       SP[k] = await rend("-40 -40 80 80", 240, `<g filter="url(#rilievo)"><use href="#t-${k}"/></g>`);
+      BM[k] = cuoci(SP[k]);
     })]);
   })();
 }
@@ -1571,6 +1613,33 @@ function mestolo(X, Y, ang, s, pieno) {
   cx.beginPath(); cx.arc(0, 0, 38 * Math.max(.15, pieno), 0, 6.2832); cx.fill();
   cx.restore();
 }
+const mano = (nome, X, Y, k) => cx.drawImage(MANO[nome], X - 100 * k, Y - 100 * k, 1200 * k, 1200 * k);
+const dolce = u => u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+/* percorso del mestolo: parte dal centro e allarga a spirale */
+function spirale(v, RF) {
+  const a = -1.2 + v * 2.6 * 6.2832, r = RF * .8 * Math.pow(v, .75);
+  return [500 + r * Math.cos(a), 500 + r * Math.sin(a)];
+}
+function passata(p, now, s) {
+  const pt = p.punti, ultimoT = pt[pt.length - 1].t;
+  const pos = q => [500 + q.x * S * sc, 500 + q.y * S * sc - 46 * s];
+  let X, Y;
+  if (now < pt[0].t) {
+    const u = dolce(Math.max(0, (now - p.t0) / (pt[0].t - p.t0))); [X, Y] = pos(pt[0]);
+    X += 650 * (1 - u); Y += 560 * (1 - u);
+  } else if (now <= ultimoT) {
+    let i = 1; while (i < pt.length - 1 && pt[i].t < now) i++;
+    const a = pt[i - 1], b = pt[i] || a, u = dolce(Math.min(1, Math.max(0, (now - a.t) / (b.t - a.t || 1))));
+    const [ax, ay] = pos(a), [bx, by] = pos(b);
+    X = ax + (bx - ax) * u; Y = ay + (by - ay) * u + 7 * s * Math.sin(now / 28);
+  } else {
+    const u = Math.min(1, (now - ultimoT) / 260); [X, Y] = pos(pt[pt.length - 1]);
+    X += 650 * u * u; Y += 560 * u * u;
+  }
+  if (now <= ultimoT) for (const [dx0, dy0, r] of [[4, 2, 20], [30, -4, 120], [14, 22, 250]])
+    { cx.save(); cx.translate(X + dx0 * s, Y + dy0 * s); cx.rotate(r); cx.drawImage(BM[p.k], -55 * s, -55 * s, 110 * s, 110 * s); cx.restore(); }
+  mano("pizzico", X, Y, .92 * s);
+}
 function disegna(now) {
   const T = MIS[mis].sc, sT = sel.has("pomodoro") ? 1 : 0;
   const dt = Math.min(50, now - (ultimo || now));
@@ -1580,25 +1649,43 @@ function disegna(now) {
   const okS = Math.abs(T - sc) < .002 && Math.abs(vel) < .002;
   if (okS) { sc = T; vel = 0; }
   if (sdir) {
-    su = Math.max(0, Math.min(1, su + sdir * dt / (sdir > 0 ? (RID ? 1 : 3600) : 700)));
+    su = Math.max(0, Math.min(1, su + sdir * dt / (sdir > 0 ? (RID ? 1 : SUGO_MS) : 450)));
     if (su === sT) sdir = 0;
   }
   let vivo = !(okS && !sdir);
   cx.clearRect(0, 0, 1000, 1000);
   const d = 1000 * sc, o = 500 - d / 2, s = sc / .78, RF = 236 * S * sc, v = Math.max(0, (su - .28) / .72);
   cx.drawImage(DOUGH[imp], o, o, d, d);
+  const via = Math.min(1, Math.max(0, (su - .14) / .7));
   if (su > 0) {
-    const R = su < .28 ? (10 + 52 * Math.pow(su / .28, .7)) * s : 62 * s + (RF - 62 * s) * (1 - Math.pow(1 - v, 2.4));
     cx.save();
-    bordo(R, su * 6, 1 - v);
+    if (sdir < 0) cx.globalAlpha = su;
+    bordo(RF, 5, 1);
     cx.clip();
-    cx.drawImage(sugo, o, o, d, d);
-    if (dop.has("pomodoro")) { cx.globalAlpha = .55; cx.drawImage(sugo, o, o, d, d); cx.globalAlpha = 1; }
+    let img = sugo, x = o, lato = d;
+    if (sdir >= 0 && su < .97) {
+      if (via < steso || stesoSc !== sc || su < .05) { sctx.clearRect(0, 0, 1000, 1000); steso = 0; stesoSc = sc; }
+      sctx.save();
+      sctx.beginPath();
+      const passi = Math.max(1, Math.ceil((via - steso) / .006));
+      for (let i = 0; i <= passi; i++) {
+        const v = steso + (via - steso) * i / passi, [px, py] = spirale(v, RF);
+        const r = via > 0 ? 72 * s : (20 + 62 * Math.min(1, su / .14)) * s;
+        sctx.moveTo(px + r, py); sctx.arc(px, py, r, 0, 6.2832);
+      }
+      sctx.clip();
+      sctx.drawImage(sugo, o, o, d, d);
+      sctx.restore();
+      steso = via;
+      img = strato; x = 0; lato = 1000;
+    }
+    cx.drawImage(img, x, x, lato, lato);
+    if (dop.has("pomodoro")) { cx.globalAlpha *= .55; cx.drawImage(img, x, x, lato, lato); }
     cx.restore();
   }
   for (const p of pezzi) {
-    if ((p.k !== "mozzarella" && p.k !== "bufala") || now < p.t0 + 600) continue;
-    const m = Math.min(1, (now - p.t0 - 600) / 3000);
+    if ((p.k !== "mozzarella" && p.k !== "bufala") || now < p.t0 + 240) continue;
+    const m = Math.min(1, (now - p.t0 - 240) / 1400);
     if (m < 1) vivo = true;
     const X = 500 + p.x * S * sc, Y = 500 + p.y * S * sc, R = (42 + 34 * m) * (.8 + s * .2);
     const g = cx.createRadialGradient(X, Y, 0, X, Y, R);
@@ -1610,15 +1697,15 @@ function disegna(now) {
   }
   for (const p of pezzi) {
     if (now < p.t0) { vivo = true; continue; }
-    const t = Math.min(1, (now - p.t0) / (RID ? 1 : 950));
+    const t = Math.min(1, (now - p.t0) / (RID ? 1 : p.mano ? 230 : 950));
     if (t < 1) vivo = true;
-    const h = altezza(t), X = 500 + p.x * S * sc, Y = 500 + p.y * S * sc;
+    const h = p.mano ? 34 * (1 - t * t) : altezza(t), X = 500 + p.x * S * sc, Y = 500 + p.y * S * sc;
     if (!p.giu && t >= .6) {
       p.giu = true;
       vel += .004;
       for (let i = 0; i < 5; i++) particelle.push({ x: X, y: Y, vx: (Math.random() - .5) * 5, vy: -Math.random() * 3 - 1, v: 1, c: COL[p.k] || "255,226,170" });
     }
-    const rot = p.r + (t < .6 ? p.spin * (1 - t / .6) : 0), k = p.s * (1 + h * .0006);
+    const rot = p.r + (!p.mano && t < .6 ? p.spin * (1 - t / .6) : 0), k = p.s * (1 + h * .0006);
     const R = 62 * (1 + h / 260), g = cx.createRadialGradient(X + 5, Y + 7, 0, X + 5, Y + 7, R);
     g.addColorStop(0, `rgba(0,0,0,${.42 / (1 + h / 110)})`);
     g.addColorStop(1, "rgba(0,0,0,0)");
@@ -1628,22 +1715,23 @@ function disegna(now) {
     cx.translate(X, Y - h * S);
     cx.rotate(rot * Math.PI / 180);
     cx.scale(k * p.f, k);
-    cx.globalAlpha = Math.min(1, t * 12);
-    cx.drawImage(SP[p.k], -85, -85, 170, 170);
+    cx.globalAlpha = p.mano ? 1 : Math.min(1, t * 12);
+    cx.drawImage(BM[p.k], -85, -85, 170, 170);
     cx.restore();
   }
-  if (sdir > 0 && su < 1) {
-    if (su < .28) {
-      const k = su / .28;
-      cx.strokeStyle = "#b32a1c"; cx.lineCap = "round"; cx.lineWidth = 8 * s * (1 - k * .5);
-      cx.beginPath(); cx.moveTo(500 + 62 * s, 500 - 112 * s * (1 - .3 * k)); cx.lineTo(500, 500); cx.stroke();
-      cx.strokeStyle = "rgba(255,205,185,.35)"; cx.lineWidth = 2 * s;
-      cx.beginPath(); cx.moveTo(500 + 60 * s, 500 - 112 * s * (1 - .3 * k)); cx.lineTo(498, 500); cx.stroke();
-      mestolo(500 + 90 * s, 500 - 150 * s * (1 - .3 * k), -.75, s, 1 - k * .5);
-    } else {
-      const a = -1.2 + v * 3 * 6.2832, rr = Math.max(40 * s, RF * (1 - Math.pow(1 - v, 2.4)) * .92);
-      mestolo(500 + rr * Math.cos(a), 500 + rr * Math.sin(a), a + .9, s, .5 * (1 - v));
-    }
+  for (let i = passate.length - 1; i >= 0; i--) {
+    const p = passate[i];
+    if (now > p.punti[p.punti.length - 1].t + 260) { passate.splice(i, 1); continue; }
+    vivo = true;
+    if (now >= p.t0) passata(p, now, s);
+  }
+  if (sdir > 0 && su < 1 && !RID) {
+    let X, Y;
+    if (su < .14) { const u = dolce(su / .14); X = 500 + 600 * (1 - u); Y = 500 + 520 * (1 - u); [X, Y] = [X + (spirale(0, RF)[0] - 500) * u, Y + (spirale(0, RF)[1] - 500) * u]; }
+    else { [X, Y] = spirale(via, RF); if (su > .84) { const u = (su - .84) / .16; X += 650 * u * u; Y += 560 * u * u; } }
+    const ang = .7;
+    mestolo(X, Y, ang, s * 1.15, su < .84 ? 1 - via * .7 : .15);
+    mano("mestolo", X + 215 * s * Math.cos(ang), Y + 215 * s * Math.sin(ang), .9 * s);
   }
   for (let i = particelle.length - 1; i >= 0; i--) {
     const q = particelle[i];
@@ -1660,18 +1748,25 @@ const avvia = () => { if (!anima && DOUGH[imp]) { anima = true; requestAnimation
 
 /* ingredienti */
 const quanti = k => Math.round(INGR[k][1] * MIS[mis].mult * (dop.has(k) ? 2 : 1));
-function posto() {
-  let best = [0, 0], bd = -1;
-  for (let c = 0; c < 16; c++) {
-    const r = 182 * Math.sqrt(Math.random()), a = Math.random() * 6.283, x = r * Math.cos(a), y = r * Math.sin(a);
-    const d = pezzi.reduce((m, q) => Math.min(m, Math.hypot(q.x - x, q.y - y)), 999);
-    if (d > bd) { bd = d; best = [x, y]; }
-  }
-  return best;
+function posti(k, n) {
+  const giro = [...k].reduce((h, c) => h * 31 + c.charCodeAt(0) >>> 0, 7) % 628 / 100 + pezzi.filter(p => p.k === k).length * 1.3;
+  return Array.from({ length: n }, (_, i) => {
+    const r = 188 * Math.sqrt((i + .6) / (n + .4)), a = i * 2.39996 + giro;
+    return [r * Math.cos(a) + Math.random() * 10 - 5, r * Math.sin(a) + Math.random() * 10 - 5];
+  });
 }
 function lancia(k, n, t) {
+  if (FORMAGGIO_A_MANO.includes(k) && !RID) {
+    const via = Math.max(t, sugoFine) + 220, passo = Math.min(90, 900 / n), dove = posti(k, n);
+    for (let i = 0; i < n; i++) { const [x, y] = dove[i]; pezzi.push({ k, x, y, r: Math.random() * 360, spin: 0, s: (SCALA[k] || 1) * (.92 + Math.random() * .18), f: Math.random() < .5 ? -1 : 1, t0: Infinity, mano: true }); }
+    const miei = pezzi.slice(-n).sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
+    miei.forEach((p, i) => { p.t0 = via + i * passo; });
+    passate.push({ k, t0: via - 220, punti: miei.map(p => ({ x: p.x, y: p.y, t: p.t0 })) });
+    return;
+  }
+  const dove = posti(k, n);
   for (let i = 0; i < n; i++) {
-    const [x, y] = posto();
+    const [x, y] = dove[i];
     pezzi.push({ k, x, y, r: Math.random() * 360, spin: Math.random() * 300 - 150, s: (SCALA[k] || 1) * (.92 + Math.random() * .18), f: Math.random() < .5 ? -1 : 1, t0: t + i * 90 });
   }
 }
@@ -1685,7 +1780,8 @@ function imposta(k, s, registra = true) {
   b.setAttribute("aria-pressed", s > 0);
   b.dataset.d = s === 2 ? "1" : "";
   b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-  if (k === "pomodoro" && !prima !== !s) { sdir = s ? 1 : -1; ultimo = 0; }
+  if (k === "pomodoro" && !prima !== !s) { sdir = s ? 1 : -1; ultimo = 0; sugoFine = s && !RID ? performance.now() + SUGO_MS * .85 : 0; }
+  if (!s) for (let i = passate.length - 1; i >= 0; i--) if (passate[i].k === k) passate.splice(i, 1);
   const cur = pezzi.filter(p => p.k === k).length, want = s ? quanti(k) : 0;
   if (cur < want) lancia(k, want - cur, performance.now());
   else for (let i = pezzi.length - 1, extra = cur - want; i >= 0 && extra > 0; i--) if (pezzi[i].k === k) { pezzi.splice(i, 1); extra--; }
@@ -1698,7 +1794,7 @@ dx.addEventListener("click", async e => {
   await prepara();
   const k = b.dataset.k, s = sel.has(k) ? (dop.has(k) ? 2 : 1) : 0;
   imposta(k, COND.includes(k) ? (s ? 0 : 1) : (s + 1) % 3);
-  lampo();
+  if (k !== "pomodoro" && !FORMAGGIO_A_MANO.includes(k)) lampo();
   navigator.vibrate?.(8);
 });
 document.getElementById("annulla").onclick = () => { const e = storia.pop(); if (e) imposta(e[0], e[1], false); };
