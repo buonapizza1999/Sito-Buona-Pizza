@@ -41,7 +41,9 @@ label{display:block;font-weight:600;margin-top:20px}input{width:100%;min-height:
 #res .arch{grid-row:1/3}#res b{font-weight:600;font-size:21px;line-height:1.5;align-self:end}#res small{grid-column:2;font-size:16px;color:var(--soft);align-self:start}#res svg{grid-area:1/3/3/4;fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .logo{display:grid;place-items:center;background:var(--red)}.logo img{width:74%;height:auto}
 footer{padding-block:18px 48px;color:var(--soft);font-size:16px}
-.hero{background:var(--sun)}.hero .w{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:20px;align-items:end;padding-top:26px}.hero .arch{border-end-start-radius:0;border-end-end-radius:0}.hero .t{padding-bottom:20px}.hero h1{font-size:42px}
+.hero{background:var(--sun)}.hero .w{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:0 20px;align-items:end;padding-top:26px}.hero .arch{border-end-start-radius:0;border-end-end-radius:0}.hero .t{padding-bottom:20px}.hero .v{grid-column:1/-1;background:#fff;margin-inline:-20px;padding:20px 20px 0}.hero .v .voc{margin:0;width:100%;justify-content:center;background:var(--red)}.hero .v .voc:hover{background:var(--deep)}.hero h1{font-size:42px}
+.voc{display:inline-flex;align-items:center;gap:12px;min-height:56px;margin-top:14px;padding:6px 22px 6px 26px;border:0;border-radius:28px;background:var(--ink);color:#fff;font-weight:600;font-size:20px}.voc:hover{background:#000}.voc svg{flex:none;fill:currentColor}
+.vbar{height:6px;margin-top:10px;border-radius:3px;background:#2b141233;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--ink)}.verr{font-weight:600;margin-top:8px}
 .bd{padding-block:26px 56px}.bd>h1{font-size:34px}.say{font-size:22px;line-height:1.7}.by{color:var(--soft);font-size:16px;margin-block:4px 14px}
 .lk{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:62px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;font-weight:600;color:var(--deep)}.lk svg{flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .when{color:var(--soft);font-size:16px;white-space:nowrap}
@@ -57,7 +59,7 @@ footer{padding-block:18px 48px;color:var(--soft);font-size:16px}
 <p id="msg" class="w" role="alert"></p>
 <div id="home" hidden><img class="shop" id="shop2" alt="Buona Pizza: مارجريتا قدام فرن الحطب">
 <section class="day w"><h1 id="hi"></h1><p class="say" id="sum"></p><p class="upd" id="upd"></p><div class="rich" id="day"></div></section>
-<section class="team"><div class="w"><h2>الفريق</h2><p>9 مساعدين بالذكاء الاصطناعي، مش أشخاص حقيقيين. هما بيحضّروا الشغل، وعمر بيراجع ويقرر. دوس على أي واحد تعرف بيعمل إيه.</p><div id="who"></div></div></section>
+<section class="team"><div class="w"><h2>الفريق</h2><p>9 مساعدين بالذكاء الاصطناعي، مش أشخاص حقيقيين. هما بيحضّروا الشغل، وعمر بيراجع ويقرر. دوس على أي واحد تعرف بيعمل إيه، وتسمعه وهو بيعرّفك بنفسه.</p><div id="who"></div></div></section>
 <section class="reps w"><h2>التقارير</h2><div id="res"></div></section>
 <footer class="w">الصفحة بتتحدّث لوحدها. المساعدين ممكن يغلطوا، عشان كده عمر بيراجع شغلهم.</footer></div>
 <article id="page" hidden></article>
@@ -86,7 +88,14 @@ $("hi").textContent=+fm(new Date(),{hour:"numeric",hourCycle:"h23"}).replace(/\D
 $("sum").textContent=day?day.summary:"أول ما الفريق يبدأ شغل، الملخص هيظهر هنا.";$("upd").textContent=y[0]?"آخر تحديث: "+w(y[0].at):"";$("day").replaceChildren(...(day?rich(day.body):[]));
 $("who").replaceChildren(...p.map(x=>{const b=mk("button");b.type="button";b.onclick=()=>go("w-"+x.id);b.append(face(x.id),mk("b","",x.name),mk("span","j",JOB[x.id]||x.job),mk("span","st "+x.status,ST[x.status]||ST.idle));return b}));
 const l=q.filter(x=>x!=day);$("res").replaceChildren(...(l.length?l.map(x=>{const b=mk("button");b.type="button";b.onclick=()=>go("r-"+x.id);b.append(face(x.person),mk("b","",x.title),mk("small","",(x.person?nm[x.person]+"، ":"")+w(x.at)),arrow());return b}):[mk("p","","لسه مفيش تقارير.")]))}
-function person(x){const h=mk("div","hero"),i=mk("div","w"),t=mk("div","t"),b=mk("div","bd rich w"),live=x.status!="idle";t.append(mk("h1","",x.name),mk("p","",x.job),mk("span","st "+x.status,ST[x.status]||ST.idle));i.append(face(x.id),t);h.append(i);
+// recorded introductions: one player for the whole page, so only one voice is heard at a time
+const VOC=["sofia","leila","zain","sara","adam","youssef","marco","nadia","karim"],FEM=["sofia","leila","sara","nadia"],au=new Audio();let vid="",vfail="";au.preload="none";
+function vpaint(){const b=$("voc");if(!b)return;const id=b.dataset.id,on=vid==id&&!au.paused,f=FEM.includes(id),n=D?.p.find(k=>k.id==id)?.name||"";$("voct").textContent=on?"وقّف الصوت":f?"اسمع "+n+" بتعرّف نفسها":"اسمع "+n+" بيعرّف نفسه";$("vocp").setAttribute("d",on?"M2 2h6v18H2zM13 2h6v18h-6z":"M3 1l17 10L3 21z");$("vbar").hidden=!on;$("vbar").firstChild.style.width=on&&au.duration?au.currentTime/au.duration*100+"%":"0";$("verr").textContent=vfail==id?"الصوت ماشتغلش. جرّب تاني.":""}
+function hush(){au.pause();vid="";vfail="";vpaint()}
+function voice(id){const b=mk("div","v"),g=mk("button","voc"),s=arrow(),t=mk("span"),p=mk("div","vbar"),e=mk("p","verr");g.id="voc";g.type="button";g.dataset.id=id;t.id="voct";p.id="vbar";p.append(mk("i"));e.id="verr";e.setAttribute("role","status");s.setAttribute("viewBox","0 0 21 22");s.setAttribute("width","21");s.setAttribute("height","22");s.firstChild.id="vocp";g.append(s,t);
+g.onclick=()=>{if(vid==id&&!au.paused)return hush();vfail="";vid=id;au.src="voci/"+id+".mp3";au.play().catch(x=>{if(x.name!="AbortError"&&vid==id){vid="";vfail=id;vpaint()}});vpaint()};b.append(g,p,e);return b}
+for(const n of["play","pause","timeupdate"])au.addEventListener(n,vpaint);au.addEventListener("ended",()=>{vid="";vpaint()});
+function person(x){const h=mk("div","hero"),i=mk("div","w"),t=mk("div","t"),b=mk("div","bd rich w"),live=x.status!="idle";t.append(mk("h1","",x.name),mk("p","",x.job),mk("span","st "+x.status,ST[x.status]||ST.idle));i.append(face(x.id),t);if(VOC.includes(x.id))i.append(voice(x.id));h.append(i);
 b.append(mk("p","say",x.about),mk("h2","","الشغل دلوقتي"),mk("p","",live&&x.task?x.task+".":"مفيش شغل متسجل دلوقتي."));if(live&&x.result)b.append(mk("p","",x.result+"."));
 if(x.does)b.append(mk("h2","","الشغلانة"),...rich(x.does));
 const q=D.q.filter(k=>k.person==x.id);if(q.length){b.append(mk("h2","","التقارير"));q.forEach(k=>{const g=mk("button","lk",k.title);g.type="button";g.append(arrow());g.onclick=()=>go("r-"+k.id);b.append(g)})}
@@ -95,11 +104,11 @@ return[h,b]}
 function report(x){const b=mk("div","bd rich w"),n=D.p.find(k=>k.id==x.person);b.append(mk("h1","",x.title),mk("p","by",(n?n.name+"، "+(JOB[n.id]||n.job)+". ":"")+w(x.at)),mk("p","say",x.summary),...rich(x.body));return[b]}
 // the phone's own back button works too: every person and report has its address
 function route(move){if(!D)return;const h=location.hash.slice(1),x=h.startsWith("w-")?D.p.find(k=>k.id==h.slice(2)):h.startsWith("r-")?D.q.find(k=>k.id==h.slice(2)):null,on=!!x;
-$("page").replaceChildren(...(on?h[0]=="w"?person(x):report(x):[]));$("page").hidden=!on;$("home").hidden=on;$("back").hidden=!on;$("ttl").hidden=$("re").hidden=$("out").hidden=on;$("login").hidden=true;
+$("page").replaceChildren(...(on?h[0]=="w"?person(x):report(x):[]));$("page").hidden=!on;if(vid&&h!="w-"+vid)hush();else vpaint();$("home").hidden=on;$("back").hidden=!on;$("ttl").hidden=$("re").hidden=$("out").hidden=on;$("login").hidden=true;
 if(move){scrollTo(0,on?0:homeY);if(on)$("back").focus({preventScroll:true})}}
 addEventListener("hashchange",()=>route(true));
 $("back").onclick=()=>{location.hash=""};
-function off(){D=null;last="";for(const i of["home","page","back","re","out"])$(i).hidden=true;$("page").replaceChildren();$("who").replaceChildren();$("res").replaceChildren();$("day").replaceChildren();$("ttl").hidden=$("login").hidden=false}
+function off(){hush();D=null;last="";for(const i of["home","page","back","re","out"])$(i).hidden=true;$("page").replaceChildren();$("who").replaceChildren();$("res").replaceChildren();$("day").replaceChildren();$("ttl").hidden=$("login").hidden=false}
 async function load(){say("");let ok;try{ok=await fresh()}catch{say("مفيش اتصال دلوقتي. جرّب كمان شوية.");return}if(!ok){off();return}
 $("re").disabled=true;try{if(!await call("/rest/v1/rpc/can_view_team",{method:"POST",body:"{}"})){await bye();say("الحساب ده مش مسموح له يفتح الصفحة. كلّم عمر.");return}
 const[p,r,y,q]=await Promise.all([call("/rest/v1/team_status?select=*&order=sort"),call("/rest/v1/team_results?select=person,body,at&order=at.desc&limit=60"),call("/rest/v1/team_sync?select=at"),call("/rest/v1/team_reports?select=id,person,title,summary,body,at&order=at.desc&limit=40")]);
